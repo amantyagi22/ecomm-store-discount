@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ecomm-store demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+      h1 { font-size: 1.4rem; }
+      section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+      label { display: block; font-size: 0.85rem; margin: 0.4rem 0 0.1rem; }
+      input { width: 100%; padding: 0.4rem; box-sizing: border-box; }
+      button { margin-top: 0.6rem; padding: 0.5rem 0.9rem; cursor: pointer; }
+      pre { background: #f5f5f5; padding: 0.6rem; border-radius: 6px; overflow-x: auto; font-size: 0.8rem; }
+      .row { display: flex; gap: 0.5rem; }
+      .row > div { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <h1>ecomm-store</h1>
+    <p>Cart id: <input id="cartId" value="demo-cart" style="width:auto" /></p>
+
+    <section>
+      <h2>Add item</h2>
+      <div class="row">
+        <div><label>Product id</label><input id="productId" value="p1" /></div>
+        <div><label>Name</label><input id="name" value="Coffee Mug" /></div>
+      </div>
+      <div class="row">
+        <div><label>Unit price (cents)</label><input id="unitPrice" type="number" value="500" /></div>
+        <div><label>Quantity</label><input id="quantity" type="number" value="2" /></div>
+      </div>
+      <button onclick="addItem()">Add to cart</button>
+    </section>
+
+    <section>
+      <h2>Checkout</h2>
+      <label>Discount code (optional)</label>
+      <input id="discountCode" placeholder="SAVE10-XXXXXXXX" />
+      <button onclick="viewCart()">View cart</button>
+      <button onclick="doCheckout()">Checkout</button>
+    </section>
+
+    <section>
+      <h2>Result</h2>
+      <pre id="out">—</pre>
+    </section>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const show = (data) => ($("out").textContent = JSON.stringify(data, null, 2));
+      const cartId = () => encodeURIComponent($("cartId").value);
+
+      async function call(method, path, body) {
+        const res = await fetch(path, {
+          method,
+          headers: body ? { "Content-Type": "application/json" } : undefined,
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json();
+        show(data);
+        return { ok: res.ok, data };
+      }
+
+      function addItem() {
+        call("POST", `/api/cart/${cartId()}/items`, {
+          productId: $("productId").value,
+          name: $("name").value,
+          unitPrice: Number($("unitPrice").value),
+          quantity: Number($("quantity").value),
+        });
+      }
+
+      function viewCart() {
+        call("GET", `/api/cart/${cartId()}`);
+      }
+
+      function doCheckout() {
+        const code = $("discountCode").value.trim();
+        call("POST", "/api/checkout", {
+          cartId: $("cartId").value,
+          ...(code ? { discountCode: code } : {}),
+        });
+      }
+    </script>
+  </body>
+</html>
