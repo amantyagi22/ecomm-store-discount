@@ -1,0 +1,66 @@
+### ecomm-store request collection
+### Use with the VS Code "REST Client" extension or JetBrains HTTP client.
+### Run top to bottom: three checkouts reach the nth-order boundary (n=3),
+### then generate a code and redeem it.
+
+@host = http://localhost:3000
+
+### health check
+GET {{host}}/health
+
+### add item to cart c1
+POST {{host}}/api/cart/c1/items
+Content-Type: application/json
+
+{ "productId": "p1", "name": "Coffee Mug", "unitPrice": 500, "quantity": 2 }
+
+### view cart c1
+GET {{host}}/api/cart/c1
+
+### checkout c1 (order 1)
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{ "cartId": "c1" }
+
+### add + checkout c2 (order 2)
+POST {{host}}/api/cart/c2/items
+Content-Type: application/json
+
+{ "productId": "p1", "name": "Coffee Mug", "unitPrice": 500, "quantity": 2 }
+
+###
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{ "cartId": "c2" }
+
+### add + checkout c3 (order 3 — hits the boundary)
+POST {{host}}/api/cart/c3/items
+Content-Type: application/json
+
+{ "productId": "p1", "name": "Coffee Mug", "unitPrice": 500, "quantity": 2 }
+
+###
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{ "cartId": "c3" }
+
+### generate a discount code (now eligible → 200; off-boundary → 409)
+POST {{host}}/api/admin/discount-codes
+
+### add item to a fresh cart c4
+POST {{host}}/api/cart/c4/items
+Content-Type: application/json
+
+{ "productId": "p1", "name": "Coffee Mug", "unitPrice": 500, "quantity": 2 }
+
+### checkout c4 WITH the code — paste the code returned above
+POST {{host}}/api/checkout
+Content-Type: application/json
+
+{ "cartId": "c4", "discountCode": "SAVE10-XXXXXXXX" }
+
+### store totals
+GET {{host}}/api/admin/stats
