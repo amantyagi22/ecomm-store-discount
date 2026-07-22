@@ -109,10 +109,7 @@
       <h2>Checkout</h2>
       <label>Discount code (optional)</label>
       <input id="discountCode" placeholder="SAVE10-XXXXXXXX" />
-      <div class="actions">
-        <button class="ghost" onclick="viewCart()">View cart</button>
-        <button onclick="doCheckout()">Checkout</button>
-      </div>
+      <button onclick="doCheckout()">Checkout</button>
     </section>
 
     <section>
@@ -143,10 +140,6 @@
           unitPrice: Number($("unitPrice").value),
           quantity: Number($("quantity").value),
         });
-      }
-
-      function viewCart() {
-        call("GET", `/api/cart/${cartId()}`);
       }
 
       function doCheckout() {
